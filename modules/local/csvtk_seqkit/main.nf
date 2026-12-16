@@ -14,7 +14,10 @@ process CSVTK_SEQKIT {
     val prefix_suffix
 
     output:
-    tuple val(meta), path("*.fna.gz"), emit: fna_gz
+    // Name the output rather than globbing "*.fna.gz": the staged input FASTA matches that
+    // glob too. Nextflow keeps it out of the emitted channel, but storeDir moves every match
+    // into the store, where a later cache hit cannot tell input from output and emits both.
+    tuple val(meta), path("${meta.id}.${prefix_suffix}.fna.gz"), emit: fna_gz
 
     script:
     def prefix = "${meta.id}.${prefix_suffix}"
