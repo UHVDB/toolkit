@@ -83,7 +83,8 @@ process FASTP_DEACON_SYLPH_CSVTK_SEQKIT_COVERM_GENECOVERAGE {
         --tabs \\
         --filter '( \$Genome_file == "genomes/uhvdb.species_reps.fna.gz" )' \\
         | csvtk cut --tabs -f Contig_name --out-delimiter '\t' \\
-        --out-file ${prefix}.contained_viruses.tsv
+        | tail -n +2 \\
+        > ${prefix}.contained_viruses.tsv
 
     ### Align and compute gene coverage when contained viruses are present
     if [ -s ${prefix}.contained_viruses.tsv ]; then
