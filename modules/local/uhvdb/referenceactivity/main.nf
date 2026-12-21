@@ -9,7 +9,7 @@ process UHVDB_REFERENCEACTIVITY {
         'community.wave.seqera.io/library/numpy_pandas_polars_pyarrow_pruned:bdf89707e543c55b' }"
 
     input:
-    tuple val(meta), path(sylph_tax, stageAs: 'input.sylphmpa'), path(coverm_tsv_gz), path(profile_tsv), path(gene_coverage_tsv_gz), path(pilea_tsv)
+    tuple val(meta), path(sylph_tax, stageAs: 'input.sylphmpa'), path(coverm_tsv_gz, stageAs: 'coverm/*'), path(profile_tsv), path(gene_coverage_tsv_gz, stageAs: 'gene_coverage/*'), path(pilea_tsv)
     path(uhvdb_metadata_tsv_gz)
     path(model_path)
     path(metadata_path)
