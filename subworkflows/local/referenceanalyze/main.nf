@@ -82,11 +82,21 @@ workflow REFERENCEANALYZE {
         'relative_abundance'
     )
 
+    // depth and gene coverage are optional: the analyse modules emit them only when
+    // the sample contains a UHVDB species rep. Joining on them plainly drops every
+    // sample that contains none, so remainder-join them and substitute an empty
+    // placeholder. uhvdb_referenceactivity.py already reads an unusable coverm or
+    // gene-coverage file as "no detections" and still writes the sylphmpa.
     ch_sylphtax_for_referenceactivity = SYLPHTAX_TAXPROF.out.taxprof_output
-        .join(ch_depth_tsv_gz)
         .join(ch_profile_tsv)
-        .join(ch_gene_coverage_tsv_gz)
         .join(ch_pilea_tsv)
+        .join(ch_depth_tsv_gz, remainder: true)
+        .join(ch_gene_coverage_tsv_gz, remainder: true)
+        .filter { _meta, sylphmpa, _profile, _pilea, _depth, _gene -> sylphmpa }
+        .map { meta, sylphmpa, profile, pilea, depth, gene ->
+            def no_detections = file("${projectDir}/assets/empty.tsv")
+            [ meta, sylphmpa, depth ?: no_detections, profile, gene ?: no_detections, pilea ]
+        }
 
     //
     // MODULE: Score Caudoviricetes detections with the figure_s15 inactive-virus classifier
